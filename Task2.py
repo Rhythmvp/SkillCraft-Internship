@@ -6,10 +6,9 @@ import cv2
 from colorama import Fore, Style, init
 
 init(autoreset=True)  # For colored terminal text
-
 def encrypt_image(path, key):
     img = Image.open(path)
-    arr = np.array(img)
+    arr = np.array(img, dtype=np.int16)  # Use larger int type to avoid overflow
     encrypted_arr = (arr + key) % 256
     encrypted_img = Image.fromarray(encrypted_arr.astype('uint8'))
     encrypted_img.save("encrypted.png")
@@ -18,12 +17,13 @@ def encrypt_image(path, key):
 
 def decrypt_image(path, key):
     img = Image.open(path)
-    arr = np.array(img)
+    arr = np.array(img, dtype=np.int16)  # Avoid overflow on subtraction
     decrypted_arr = (arr - key) % 256
     decrypted_img = Image.fromarray(decrypted_arr.astype('uint8'))
     decrypted_img.save("decrypted.png")
     print(Fore.CYAN + "✅ Image decrypted and saved as decrypted.png")
     return "decrypted.png"
+
 
 # --- Main program ---
 print(Fore.YELLOW + "Select the image file...")
